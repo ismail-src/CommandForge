@@ -168,7 +168,15 @@ Contributions are welcome — especially new command packs!
 ## Browser Support
 
 Works in modern browsers that support ES5+ JavaScript, CSS custom properties, and the Clipboard API (with a fallback for older environments).
+## Team Members & Roles
 
+| Member | GitHub | Role & Contributions |
+| :--- | :--- | :--- |
+| **Ismail** | `@ismail-src` | Core Architecture, Command Engine & Regex Workbench |
+| **Madi Alagu** | `@madialagum` | Documentation, Project Structure & Team Coordination |
+| **Gagan** | `@gaganym46` | Cross-Browser & Mobile Responsive Testing |
+| **Akash** | `@Akash28-11` | Command Database Expansion (SQL Module) |
+| **Nikhil** | `@nikhilgowdapg28-ui` | UI Markup & Footer Integration |
 ## License
 
 MIT — feel free to use, modify, and share.
