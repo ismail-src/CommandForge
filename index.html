@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CommandForge - Offline-first CLI command builder and live regex workbench for developers.">
+  <title>CommandForge — CLI & Regex Workbench</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">&gt;_</div>
+        <div class="brand-text">
+          <span class="brand-name">CommandForge</span>
+          <span class="brand-tag">offline developer toolkit</span>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="Primary">
+        <button class="nav-btn active" data-view="cli" id="nav-cli" aria-controls="view-cli" aria-selected="true">
+          <span class="nav-icon" aria-hidden="true">⌘</span>
+          <span class="nav-label">CLI Command Builder</span>
+        </button>
+        <button class="nav-btn" data-view="regex" id="nav-regex" aria-controls="view-regex" aria-selected="false">
+          <span class="nav-icon" aria-hidden="true">.*</span>
+          <span class="nav-label">Live Regex Workbench</span>
+        </button>
+      </nav>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light theme" title="Toggle theme">
+          <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
+          <span class="theme-label" id="theme-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- ==================== CLI COMMAND BUILDER ==================== -->
+      <section class="view active" id="view-cli" aria-labelledby="nav-cli">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Build commands with confidence</p>
+            <h1>CLI Command Builder</h1>
+            <p class="view-subtitle">Search by task in plain English, pick a command, customize it, and copy.</p>
+          </div>
+          <div class="view-meta">
+            <span class="meta-pill" id="command-count-pill">0 commands</span>
+          </div>
+        </div>
+
+        <div class="cli-layout">
+          <div class="cli-left">
+            <div class="panel search-panel">
+              <label class="search-label" for="search-input">Search commands</label>
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input
+                  type="text"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search tasks or type a sentence like 'i want to create a file'..."
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+                <button class="search-clear" id="search-clear" aria-label="Clear search" title="Clear search">×</button>
+              </div>
+              <div class="filter-pills" id="category-filters" aria-label="Category filters">
+                <button class="pill active" data-category="All">All</button>
+                <button class="pill" data-category="Git">Git</button>
+                <button class="pill" data-category="Linux">Linux</button>
+                <button class="pill" data-category="Windows">Windows</button>
+                <button class="pill" data-category="Networking">Networking</button>
+                <button class="pill" data-category="Docker">Docker</button>
+                <button class="pill" data-category="SQL">SQL</button>
+              </div>
+            </div>
+
+            <div class="panel list-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Commands</h2>
+                <span class="panel-count" id="results-count">0 results</span>
+              </div>
+              <div class="command-list" id="command-list" aria-label="Command list" aria-live="polite">
+                <!-- Command cards rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="cli-right">
+            <div class="panel builder-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Command Customizer</h2>
+                <span class="builder-category" id="builder-category">—</span>
+              </div>
+
+              <div class="builder-empty" id="builder-empty">
+                <div class="empty-icon" aria-hidden="true">⌘</div>
+                <p class="empty-title">Select a command</p>
+                <p class="empty-text">Pick a command from the list to customize its parameters and flags.</p>
+              </div>
+
+              <div class="builder-content" id="builder-content">
+                <div class="builder-head">
+                  <h3 class="builder-title" id="builder-title"></h3>
+                  <p class="builder-desc" id="builder-desc"></p>
+                </div>
+
+                <div class="warning-banner" id="warning-banner" role="alert" aria-live="assertive">
+                  <span class="warning-icon" aria-hidden="true">⚠</span>
+                  <span class="warning-text" id="warning-text"></span>
+                </div>
+
+                <div class="builder-section">
+                  <h4 class="section-label">Parameters</h4>
+                  <div class="params-form" id="params-form">
+                    <!-- Parameter inputs rendered by JS -->
+                  </div>
+                  <p class="muted-note" id="no-params-note">This command has no parameters.</p>
+                </div>
+
+                <div class="builder-section">
+                  <h4 class="section-label">Flags &amp; Options</h4>
+                  <div class="flags-list" id="flags-list">
+                    <!-- Flag toggles rendered by JS -->
+                  </div>
+                  <p class="muted-note" id="no-flags-note">No optional flags for this command.</p>
+                </div>
+
+                <div class="builder-section output-section">
+                  <div class="output-header">
+                    <h4 class="section-label">Generated Command</h4>
+                    <button class="copy-btn" id="copy-btn" title="Copy command to clipboard">
+                      <span class="copy-icon" aria-hidden="true">⧉</span>
+                      <span class="copy-text" id="copy-text">Copy</span>
+                    </button>
+                  </div>
+                  <div class="terminal-box">
+                    <div class="terminal-chrome">
+                      <span class="dot dot-red"></span>
+                      <span class="dot dot-yellow"></span>
+                      <span class="dot dot-green"></span>
+                      <span class="terminal-title">terminal</span>
+                    </div>
+                    <pre class="terminal-output"><code id="command-output"></code></pre>
+                  </div>
+                  <p class="output-hint">Review the command before running it in your terminal.</p>
+                </div>
+
+                <div class="builder-section">
+                  <h4 class="section-label">Flag Breakdown</h4>
+                  <div class="flag-breakdown" id="flag-breakdown">
+                    <!-- Active flag descriptions rendered by JS -->
+                  </div>
+                  <p class="muted-note" id="no-breakdown-note">Enable flags above to see what they do.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== REGEX WORKBENCH ==================== -->
+      <section class="view" id="view-regex" aria-labelledby="nav-regex">
+        <div class="view-header">
+          <div>
+            <p class="eyebrow">Test patterns instantly</p>
+            <h1>Live Regex Workbench</h1>
+            <p class="view-subtitle">Build, test, and debug regular expressions with real-time highlighting.</p>
+          </div>
+        </div>
+
+        <div class="regex-layout">
+          <div class="panel regex-input-panel">
+            <div class="regex-row">
+              <div class="regex-field regex-field-pattern">
+                <label class="field-label" for="regex-pattern">Regex Pattern</label>
+                <div class="regex-input-wrap">
+                  <span class="regex-delim" aria-hidden="true">/</span>
+                  <input
+                    type="text"
+                    id="regex-pattern"
+                    class="regex-input"
+                    placeholder="e.g. (\w+)@(\w+\.\w+)"
+                    autocomplete="off"
+                    spellcheck="false"
+                  >
+                  <span class="regex-delim" aria-hidden="true">/</span>
+                </div>
+              </div>
+              <div class="regex-field regex-field-flags">
+                <label class="field-label" for="regex-flags">Flags</label>
+                <input
+                  type="text"
+                  id="regex-flags"
+                  class="flags-input"
+                  value="g"
+                  placeholder="gim"
+                  maxlength="6"
+                  autocomplete="off"
+                  spellcheck="false"
+                >
+              </div>
+            </div>
+            <p class="field-hint">Common flags: <code>g</code> global, <code>i</code> case-insensitive, <code>m</code> multiline.</p>
+            <div class="regex-error" id="regex-error" role="status" aria-live="polite"></div>
+
+            <div class="presets-block">
+              <div class="presets-header">
+                <h2 class="section-label">Quick Presets</h2>
+                <span class="muted-note inline-note">Click to load a pattern</span>
+              </div>
+              <div class="preset-buttons" id="preset-buttons">
+                <button class="preset-btn" data-preset="email">Email</button>
+                <button class="preset-btn" data-preset="ipv4">IPv4 Address</button>
+                <button class="preset-btn" data-preset="url">URL</button>
+                <button class="preset-btn" data-preset="date">ISO Date</button>
+                <button class="preset-btn" data-preset="password">Strong Password</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="regex-work-area">
+            <div class="panel regex-test-panel">
+              <div class="panel-header">
+                <label class="panel-title" for="regex-test-string">Test String</label>
+                <button class="ghost-btn" id="regex-clear-btn" type="button">Clear</button>
+              </div>
+              <textarea
+                id="regex-test-string"
+                class="test-textarea"
+                rows="8"
+                spellcheck="false"
+                placeholder="Paste or type text to test against your pattern..."
+              ></textarea>
+            </div>
+
+            <div class="panel regex-preview-panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Live Match Preview</h2>
+                <div class="match-meta">
+                  <span class="match-count" id="match-count">0 matches</span>
+                </div>
+              </div>
+              <div class="preview-box" id="regex-preview" aria-live="polite">
+                <span class="preview-placeholder">Your highlighted matches will appear here.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel regex-matches-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Extracted Matches</h2>
+              <span class="panel-count" id="matches-summary">No matches yet</span>
+            </div>
+            <div class="match-tags" id="match-tags">
+              <p class="muted-note" id="no-matches-note">Matches will be listed here as you type.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><span class="footer-brand">CommandForge</span> &mdash; built with pure HTML, CSS &amp; Vanilla JS. Works offline. No data leaves your browser.</p>
+    </footer>
+  </div>
+
+  <script src="./commands-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
