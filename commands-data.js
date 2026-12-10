@@ -1894,4 +1894,103 @@ const COMMANDS_DB = [
     flags: [],
     warning: "EXPLAIN ANALYZE actually executes the query. Avoid running it on destructive statements in production."
   }
+  // --- SQL Additions ---
+  {
+    id: "sql-explain-analyze",
+    category: "SQL",
+    title: "Analyze Query Execution Plan",
+    description: "Inspect how the database executes a SELECT query and identify slow table scans or missing indexes.",
+    tags: ["explain query", "slow query", "query performance", "execution plan", "optimize sql", "index check"],
+    template: "EXPLAIN ANALYZE SELECT {{columns}} FROM {{table}} WHERE {{condition}};",
+    params: [
+      { label: "Columns", key: "columns", default: "*" },
+      { label: "Table name", key: "table", default: "users" },
+      { label: "WHERE condition", key: "condition", default: "status = 'active'" }
+    ],
+    flags: [],
+    warning: "EXPLAIN ANALYZE actually executes the query. Avoid running it on UPDATE/DELETE queries outside a transaction."
+  },
+  {
+    id: "sql-find-duplicates",
+    category: "SQL",
+    title: "Find Duplicate Rows",
+    description: "Group records by a column and return values that appear more than once.",
+    tags: ["find duplicates", "duplicate records", "count duplicates", "group by having", "sql duplicates"],
+    template: "SELECT {{column}}, COUNT(*) AS count FROM {{table}} GROUP BY {{column}} HAVING COUNT(*) > 1;",
+    params: [
+      { label: "Column to check", key: "column", default: "email" },
+      { label: "Table name", key: "table", default: "users" }
+    ],
+    flags: [],
+    warning: ""
+  },
+  {
+    id: "sql-create-index",
+    category: "SQL",
+    title: "Create an Index on a Column",
+    description: "Speed up SELECT lookups and JOINs by creating an index on a table column.",
+    tags: ["create index", "add index", "speed up query", "sql index", "optimize table"],
+    template: "CREATE INDEX {{index_name}} ON {{table}} ({{column}});",
+    params: [
+      { label: "Index name", key: "index_name", default: "idx_users_email" },
+      { label: "Table name", key: "table", default: "users" },
+      { label: "Column(s)", key: "column", default: "email" }
+    ],
+    flags: [
+      { label: "Unique index (UNIQUE)", flag: "UNIQUE", description: "Enforce unique values in the indexed column.", default: false }
+    ],
+    warning: ""
+  },
+
+  // --- Git Addition ---
+  {
+    id: "git-undo-last-commit-soft",
+    category: "Git",
+    title: "Undo Last Commit (Keep Changes Staged)",
+    description: "Move HEAD back by N commits while keeping all modified files staged.",
+    tags: ["undo commit", "uncommit", "reset soft", "fix last commit", "git reset head"],
+    template: "git reset --soft HEAD~{{count}}",
+    params: [
+      { label: "Commits to undo", key: "count", default: "1" }
+    ],
+    flags: [],
+    warning: ""
+  },
+
+  // --- Docker Addition ---
+  {
+    id: "docker-exec-shell",
+    category: "Docker",
+    title: "Open Interactive Shell in Container",
+    description: "Start an interactive terminal session inside a running Docker container.",
+    tags: ["enter container", "docker bash", "docker sh", "shell into container", "docker exec"],
+    template: "docker exec -it {{container}} {{shell}}",
+    params: [
+      { label: "Container name or ID", key: "container", default: "my-container" },
+      { label: "Shell binary", key: "shell", default: "/bin/sh" }
+    ],
+    flags: [
+      { label: "Run as root (-u 0)", flag: "-u 0", description: "Execute the shell session as the root user.", default: false }
+    ],
+    warning: ""
+  },
+
+  // --- Linux Addition ---
+  {
+    id: "linux-tar-extract",
+    category: "Linux",
+    title: "Extract a .tar.gz Archive",
+    description: "Extract compressed tar archives into a target directory.",
+    tags: ["extract tar", "untar", "unzip tar.gz", "decompress archive", "tar -xzf"],
+    template: "tar -xzf {{archive}} -C {{destination}}",
+    params: [
+      { label: "Archive file", key: "archive", default: "backup.tar.gz" },
+      { label: "Destination folder", key: "destination", default: "." }
+    ],
+    flags: [
+      { label: "Verbose (-v)", flag: "-v", description: "List each file as it is extracted.", default: false }
+    ],
+    warning: ""
+  }
+
 ];
